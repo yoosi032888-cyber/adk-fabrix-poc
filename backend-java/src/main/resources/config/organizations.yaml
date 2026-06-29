@@ -1,0 +1,22 @@
+organizations:
+  MOIS:
+    name: "행정안전부"
+    root_agent_id: "mois-root-agent"
+    works:
+      base_url: "http://apisix-gateway.iop-api.svc.cluster.local"
+      system_id: "KCD74100MRST00001"
+      domain: "mois.go.kr"
+      timezone: "Asia/Seoul"
+      mail_enabled: true
+      schedule_enabled: true
+
+  TEST:
+    name: "테스트기관"
+    root_agent_id: "test-root-agent"
+    works:
+      base_url: "http://apisix-gateway.iop-api.svc.cluster.local"
+      system_id: "TEST_SYSTEM_ID"
+      domain: "test.go.kr"
+      timezone: "Asia/Seoul"
+      mail_enabled: true
+      schedule_enabled: false

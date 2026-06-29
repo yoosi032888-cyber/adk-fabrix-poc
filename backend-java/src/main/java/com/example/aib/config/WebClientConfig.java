@@ -1,0 +1,16 @@
+package com.example.aib.config;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.reactive.function.client.WebClient;
+
+@Configuration
+public class WebClientConfig {
+    @Bean
+    public WebClient agentWebClient(@Value("${agent.base-url}") String agentBaseUrl) {
+        return WebClient.builder()
+                .baseUrl(agentBaseUrl)
+                .build();
+    }
+}

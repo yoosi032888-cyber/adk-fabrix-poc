@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fabrix ADK PoC</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f6f7f9;
+      color: #1f2933;
+    }
+    body {
+      margin: 0;
+      padding: 32px;
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 24px;
+      font-size: 28px;
+      letter-spacing: 0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    textarea, pre {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 160px;
+      border: 1px solid #c9d2dc;
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+      color: #1f2933;
+      font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      resize: vertical;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 16px 0 24px;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 16px;
+      background: #1463ff;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #8391a1;
+      cursor: wait;
+    }
+    section {
+      margin-top: 16px;
+    }
+    @media (max-width: 760px) {
+      body {
+        padding: 20px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Fabrix ADK Mail Agent PoC</h1>
+  <div class="grid">
+    <div>
+      <label for="question">사용자 질문</label>
+      <textarea id="question">지난주 김철수한테 온 메일 찾아줘</textarea>
+    </div>
+    <div>
+      <label for="extraParams">extraParams JSON</label>
+      <textarea id="extraParams">{
+  "userId": "loginUser001",
+  "tenantId": "MOIS",
+  "email": "user@mois.go.kr",
+  "deptCode": "D001",
+  "roles": ["USER"],
+  "worksUserId": "loginUser001"
+}</textarea>
+    </div>
+  </div>
+  <button id="sendButton" type="button">전송</button>
+
+  <section>
+    <label for="answer">응답</label>
+    <pre id="answer"></pre>
+  </section>
+  <section>
+    <label for="debug">debug</label>
+    <pre id="debug"></pre>
+  </section>
+</main>
+
+<script>
+  const sendButton = document.getElementById('sendButton');
+  const question = document.getElementById('question');
+  const extraParams = document.getElementById('extraParams');
+  const answer = document.getElementById('answer');
+  const debug = document.getElementById('debug');
+
+  sendButton.addEventListener('click', async () => {
+    sendButton.disabled = true;
+    answer.textContent = '';
+    debug.textContent = '';
+
+    try {
+      const payload = {
+        contents: [question.value],
+        extraParams: JSON.parse(extraParams.value)
+      };
+
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+
+      answer.textContent = data.answer || '';
+      debug.textContent = JSON.stringify(data.debug || {}, null, 2);
+    } catch (error) {
+      answer.textContent = '요청 처리 중 오류가 발생했습니다.';
+      debug.textContent = String(error);
+    } finally {
+      sendButton.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

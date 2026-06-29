@@ -1,0 +1,10 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: aib-backend
+
+agent:
+  base-url: http://localhost:8000
+  chat-path: /agent/chat
